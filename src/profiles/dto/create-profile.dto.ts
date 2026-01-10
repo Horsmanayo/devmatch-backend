@@ -1,9 +1,9 @@
 import {
   IsArray,
   IsBoolean,
-  IsDate,
   IsOptional,
   IsString,
+  IsEmail,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
@@ -18,6 +18,7 @@ export class CreateProfileDto {
   username: string;
 
   @IsString()
+  @IsEmail()
   email: string;
 
   @IsString()
@@ -40,12 +41,4 @@ export class CreateProfileDto {
   @IsOptional()
   @Transform(({ value }) => value === 'true')
   isActive?: boolean;
-
-  @IsDate()
-  @IsOptional()
-  createdAt?: Date;
-
-  @IsDate()
-  @IsOptional()
-  updatedAt?: Date;
 }

@@ -9,10 +9,14 @@ import {
   Put,
   HttpCode,
   HttpStatus,
+  NotFoundException,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ProfilesService } from './profiles.service';
+import * as ProfileInterface from './interfaces/profile.interface';
+import type { UUID } from 'crypto';
 
 @Controller('profiles')
 export class ProfilesController {
@@ -22,46 +26,47 @@ export class ProfilesController {
   findAll(
     @Query('isActive') isActive?: boolean,
     @Query('username') username?: string,
-  ): ProfilesService {
-    return this.profilesService.findAll(
-      isActive,
-      username,
-    ) as unknown as ProfilesService;
+  ): ProfileInterface.Profile[] {
+    return this.profilesService.findAll(isActive, username);
   }
 
   //get a profile by id
   @Get(':id')
-  findOne(@Param('id') id: string): ProfilesService {
-    const profileId = parseInt(id);
-    return this.profilesService.findOne(
-      profileId,
-    ) as unknown as ProfilesService;
+  findOne(@Param('id', ParseUUIDPipe) id: UUID): ProfileInterface.Profile {
+    try {
+      return this.profilesService.findOne(id);
+    } catch (error) {
+      throw new NotFoundException(error.message);
+    }
   }
 
   //create a profile
   @Post()
-  create(@Body() body: CreateProfileDto): ProfilesService {
-    return this.profilesService.create(body) as unknown as ProfilesService;
+  create(@Body() body: CreateProfileDto): ProfileInterface.Profile {
+    return this.profilesService.create(body);
   }
 
   //update a profile
   @Put(':id')
   update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: UUID,
     @Body() body: UpdateProfileDto,
-  ): ProfilesService {
-    const profileId = parseInt(id);
-    return this.profilesService.update(
-      profileId,
-      body,
-    ) as unknown as ProfilesService;
+  ): ProfileInterface.Profile {
+    try {
+      return this.profilesService.update(id, body);
+    } catch (error) {
+      throw new NotFoundException(error.message);
+    }
   }
 
   //delete a profile
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string): ProfilesService {
-    const profileId = parseInt(id);
-    return this.profilesService.delete(profileId) as unknown as ProfilesService;
+  remove(@Param('id', ParseUUIDPipe) id: UUID): void {
+    try {
+      this.profilesService.delete(id);
+    } catch (error) {
+      throw new NotFoundException(error.message);
+    }
   }
 }

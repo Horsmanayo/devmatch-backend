@@ -1,14 +1,9 @@
-import {
-  IsArray,
-  IsBoolean,
-  IsDate,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsArray, IsBoolean, IsOptional, IsString } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class UpdateProfileDto {
   @IsString()
+  @IsOptional()
   firstName?: string;
 
   @IsString()
@@ -43,10 +38,4 @@ export class UpdateProfileDto {
   @IsArray()
   @IsOptional()
   skills?: string[];
-
-  @IsDate()
-  createdAt: Date;
-
-  @IsDate()
-  updatedAt: Date;
 }

@@ -1,12 +1,14 @@
-import { Injectable, NotFoundException, Query } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { Profile } from './interfaces/profile.interface';
+import { randomUUID, type UUID } from 'crypto';
 
 @Injectable()
 export class ProfilesService {
-  private profiles = [
+  private profiles: Profile[] = [
     {
-      id: 1,
+      id: randomUUID(),
       firstName: 'Oni',
       lastName: 'Adeloyin',
       username: 'oni_dev',
@@ -20,7 +22,7 @@ export class ProfilesService {
       updatedAt: new Date('2025-01-10'),
     },
     {
-      id: 2,
+      id: randomUUID(),
       firstName: 'Aisha',
       lastName: 'Sadiq',
       username: 'aisha_pm',
@@ -33,7 +35,7 @@ export class ProfilesService {
       createdAt: new Date('2024-11-03'),
     },
     {
-      id: 3,
+      id: randomUUID(),
       firstName: 'Daniel',
       lastName: 'Okeke',
       username: 'dan_backend',
@@ -47,7 +49,7 @@ export class ProfilesService {
       updatedAt: new Date('2024-09-18'),
     },
     {
-      id: 4,
+      id: randomUUID(),
       firstName: 'Fatima',
       lastName: 'Bello',
       username: 'fatima_ui',
@@ -62,7 +64,7 @@ export class ProfilesService {
     },
   ];
 
-  findAll(isActive?: boolean, username?: string) {
+  findAll(isActive?: boolean, username?: string): Profile[] {
     if (isActive !== undefined) {
       console.log(typeof isActive, isActive);
       const neededProfiles = this.profiles.filter(
@@ -81,13 +83,17 @@ export class ProfilesService {
     return this.profiles;
   }
 
-  findOne(id: number) {
-    return this.profiles.find((profile) => profile.id === id);
+  findOne(id: UUID): Profile {
+    const matchingProfile = this.profiles.find((profile) => profile.id === id);
+    if (!matchingProfile) {
+      throw new Error(`Profile with id ${id} not found`);
+    }
+    return matchingProfile;
   }
 
-  create(profile: CreateProfileDto) {
+  create(profile: CreateProfileDto): Profile {
     const newProfile = {
-      id: this.profiles.length + 1,
+      id: randomUUID(),
       firstName: profile.firstName,
       lastName: profile.lastName,
       username: profile.username,
@@ -104,27 +110,34 @@ export class ProfilesService {
     return newProfile;
   }
 
-  update(id: number, profile: UpdateProfileDto) {
+  update(id: UUID, profile: UpdateProfileDto): Profile {
     const profileIndex = this.profiles.findIndex(
       (profile) => profile.id === id,
     );
     if (profileIndex === -1) {
-      throw new NotFoundException('Profile not found');
+      throw new Error(`Profile with id ${id} is not found`);
     }
+    // Destructure to exclude any timestamp fields from being overwritten
+    const {
+      createdAt,
+      updatedAt,
+      id: profileId,
+      ...safeUpdates
+    } = profile as any;
     this.profiles[profileIndex] = {
       ...this.profiles[profileIndex],
-      ...profile,
+      ...safeUpdates,
       updatedAt: new Date(),
     };
     return this.profiles[profileIndex];
   }
 
-  delete(id: number) {
+  delete(id: UUID): { message: string } {
     const profileIndex = this.profiles.findIndex(
       (profile) => profile.id === id,
     );
     if (profileIndex === -1) {
-      throw new NotFoundException('Profile not found');
+      throw new Error(`Profile with id ${id} is not found`);
     }
     this.profiles.splice(profileIndex, 1);
     return { message: 'Profile deleted successfully' };
